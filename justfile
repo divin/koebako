@@ -17,3 +17,7 @@ check:
 
 test:
     uv run pytest tests -q
+
+# Run the ingest receiver locally in developer mode.
+run:
+    uv run uvicorn koebako.services.ingest.main:app --reload --port 8070
