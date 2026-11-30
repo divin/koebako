@@ -40,6 +40,9 @@ app = FastAPI(
     title="Koebako API",
     description="Pebble-compatible voice-note upload and transcription pipeline.",
     lifespan=lifespan,
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
 )
 
 

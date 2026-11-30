@@ -26,6 +26,23 @@ docker compose logs -f api worker
 
 The standalone example Compose file maps host port `8000` to container port `8000` on all host interfaces. To receive uploads from Pebble, expose only the API through an HTTPS reverse proxy or tunnel and configure Pebble with that public URL. Allow only required traffic through the host firewall; do not leave the upload port open to untrusted networks. If the proxy or tunnel joins a shared Docker network, omit the host `ports` mapping and attach only the API to that network; this is how the Hako/Pangolin deployment is wired. Keep the worker off the public-facing network; it needs access to the speech-to-text service, receiver, and Pushover when enabled. Do not expose the model service or database administration interfaces.
 
+### Pangolin rate limiting
+
+For a Pangolin HTTP/HTTPS resource forwarding to Koebako, configure Pangolin's Traefik rate-limit middleware in Pangolin's `config.yml`:
+
+```yaml
+traefik:
+  rate_limit:
+    average: 2
+    burst: 5
+```
+
+Pangolin documents `average` as the allowed requests per second and `burst` as the extra short-term burst; its documented defaults are 30 and 50. Start with a conservative limit and adjust after confirming normal Pebble uploads and retries still work. This limits requests through Pangolin's proxy, including valid uploads; it does not inspect Koebako's Bearer token or limit only failed/missing-token requests. Pangolin's separate `rate_limits` setting is for Pangolin's own external API, not the Koebako endpoint.
+
+Make sure Koebako's port `8000` is not also reachable directly from the internet, or callers could bypass Pangolin's limit. In the Pangolin deployment, route to the API over the shared private Docker network without publishing host port `8000`.
+
+For the available settings and defaults, see Pangolin's [Traefik integration](https://docs.pangolin.net/self-host/advanced/config-file#traefik-integration) and [API rate limits](https://docs.pangolin.net/self-host/advanced/config-file#rate-limiting) documentation.
+
 Set `STT_URL` and `TRANSCRIPT_WEBHOOK_URL` to addresses reachable **from the worker container**. With Koemichi, the receiver accepts transcripts at `/transcripts`; authentication is optional, but if enabled the sender must set the matching Bearer header. Keep the receiver private or protect it with HTTPS and a strong token when it crosses an untrusted network.
 
 ## Configuration reference

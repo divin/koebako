@@ -87,6 +87,13 @@ def test_root_returns_ok(client: TestClient) -> None:
     assert response.json() == {"status": "ok"}
 
 
+def test_api_documentation_routes_are_disabled(client: TestClient) -> None:
+    """Verify interactive docs and the OpenAPI schema are not exposed."""
+    for path in ("/docs", "/redoc", "/openapi.json"):
+        response = client.get(path)
+        assert response.status_code == 404
+
+
 def test_upload_persists_audio_and_transcription_metadata(
     client: TestClient, database_engine: Engine, storage_root: Path
 ) -> None:
